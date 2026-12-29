@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README reorganised into seven sections, with a manual or AI-assisted Quick Start.
+
 ## 1.0.0 (2026-12-29)
 
 First release.
