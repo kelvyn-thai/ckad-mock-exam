@@ -14,14 +14,46 @@ You get a local Kubernetes cluster with broken or unfinished workloads. You fix 
 
 ## II. Quick Start
 
-A block marked **On your computer** goes in your normal terminal. A block marked **In the exam shell** goes in the shell of step 4, which already has `kubectl` and `helm`.
+A block marked **On your computer** goes in your normal terminal. A block marked **In the exam shell** goes in the shell of step 3, which already has `kubectl` and `helm`.
 
 > [!WARNING]
 > The exam shell can use your Docker socket, which is equal to root on that Docker engine. Do not run code you do not trust in it. Use the practice cluster only for practice, because it is disposable.
 
-### 1. Install prerequisites
+### 1. Set up with AI (easiest)
 
-You need Docker running, plus `git` and `curl`. Docker needs about 6 GB of memory and 10 GB of free disk. If you have all of this, go to step 2. Only macOS with Colima is tested; **the other ways are not tested yet**.
+> [!TIP]
+> **No coding knowledge needed.** Claude Code installs what is missing and sets everything up for you. It needs a paid Claude plan or a Console account; the free plan does not work.
+>
+> **1.** Open the **Terminal** app. On Windows, first run `wsl --install` in PowerShell as administrator, restart, and use the **Ubuntu** app instead.
+>
+> **2.** Paste this and press Enter to install Claude Code:
+>
+> ```bash
+> curl -fsSL https://claude.ai/install.sh | bash
+> ```
+>
+> **3.** Close the terminal, open a new one, type `claude`, press Enter and log in.
+>
+> **4.** Paste this message to Claude and press Enter. Read what it asks before you approve it:
+>
+> ```text
+> Set up the CKAD mock exam on this computer for me. I am a beginner, so use simple words.
+> 1. Clone https://github.com/kelvyn-thai/ckad-mock-exam into my home folder, or use the folder if it is already there.
+> 2. Read its README.md. Check the prerequisites and ask me before you install anything. If a command needs my password, give me the exact command to run in another terminal window, and wait.
+> 3. Run ./setup-cluster.sh and fix any problem. Ask me before you delete or stop anything that already exists.
+> 4. Check that it works, then tell me how to open the exam shell and start task-01.
+> Never open or show me the solutions, tasks or verify scripts of the exam. They contain the answers.
+> ```
+>
+> When Claude says it is ready, go to [step 3](#3-enter-the-exam-shell).
+
+### 2. Or set up manually
+
+Skip this step if you used AI.
+
+#### Install prerequisites
+
+You need Docker running, plus `git` and `curl`. Docker needs about 6 GB of memory and 10 GB of free disk. If you have all of this, go to [Clone and create the cluster](#clone-and-create-the-cluster). Only macOS with Colima is tested; **the other ways are not tested yet**.
 
 <details>
 <summary><b>macOS (Colima, tested)</b></summary>
@@ -106,11 +138,7 @@ To check, run this. No command may fail, and `docker info` must show a `Server` 
 docker info && curl --version && git --version
 ```
 
-### 2. Clone and 3. Create the cluster
-
-Choose one option.
-
-#### Option A: Manual setup
+#### Clone and create the cluster
 
 **On your computer**
 
@@ -134,27 +162,17 @@ cd ~/ckad-mock-exam && ./setup-cluster.sh && ./setup-cluster.sh --shell
 
 ![Terminal after setup-cluster.sh has created the practice cluster and printed ready](docs/images/setup.png)
 
-#### Option B: Setup with Claude Code
+### 3. Enter the exam shell
 
-Run `claude` in your home folder (Claude Code must already be installed) and paste this prompt:
-
-```text
-Clone https://github.com/kelvyn-thai/ckad-mock-exam, check and install missing prerequisites with my approval, set up the Kubernetes practice environment, verify everything works, and guide me to start my first mock exam.
-```
-
-The prompt tells Claude Code to ask before it installs anything; when it finishes, open the exam shell with `./setup-cluster.sh --shell` from the cloned folder.
-
-### 4. Enter the exam shell
-
-Option A has already opened it. To open it again, run this from the cloned folder.
+The manual setup has already opened it. After the AI setup, or to open it again, run this in a normal terminal.
 
 **On your computer**
 
 ```bash
-./setup-cluster.sh --shell
+cd ~/ckad-mock-exam && ./setup-cluster.sh --shell
 ```
 
-### 5. Start practicing
+### 4. Start practicing
 
 Do not open `solutions/`, `tasks/` or the verify scripts before you finish. They contain the answers.
 
@@ -175,7 +193,7 @@ Solve the task with `kubectl -n "$NS"`. Your files are in `$WORK`; on your compu
 
 For the whole exam, run `./setup.sh` and `./show.sh` without a task, and start your own 120-minute timer.
 
-### 6. Verify and score
+### 5. Verify and score
 
 **In the exam shell**
 
@@ -364,13 +382,13 @@ More detail about the exam is in [exams/ckad-final/README.md](exams/ckad-final/R
 
 **Docker is not reachable.** Start Docker (Colima: `colima start`). Do the same after a restart of your computer. On Linux, check that you logged out and in after you joined the `docker` group.
 
-**`git clone` says that the folder already exists.** You cloned it before. Start from the existing folder, as shown in [Option A](#option-a-manual-setup).
+**`git clone` says that the folder already exists.** You cloned it before. Start from the existing folder, as shown in [Clone and create the cluster](#clone-and-create-the-cluster).
 
 **Files are missing in the exam shell (Colima).** The repository is outside your home folder. Move it inside.
 
 **Not enough memory or disk.** Give Docker Desktop or Colima more resources. For Colima, stop it first, then start it with higher values.
 
-**Image pulls are slow or time out.** Wait, then try again. For setup, use the command under [Option A](#option-a-manual-setup), not the whole block. Docker Hub may limit anonymous pulls. You can raise the wait for task setup:
+**Image pulls are slow or time out.** Wait, then try again. For setup, use the command under [Clone and create the cluster](#clone-and-create-the-cluster), not the whole block. Docker Hub may limit anonymous pulls. You can raise the wait for task setup:
 
 **In the exam shell**
 
