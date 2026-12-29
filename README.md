@@ -34,14 +34,14 @@ If you do not have [Homebrew](https://brew.sh), install it first. Then run the c
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
+If you already have a Colima machine, run `colima stop` first.
+
 **On your computer**
 
 ```bash
 brew install colima docker git
 colima start --cpu 4 --memory 6
 ```
-
-If you already have a Colima machine, run `colima stop` first.
 
 </details>
 
@@ -124,6 +124,14 @@ cd ckad-mock-exam &&
 
 The first run takes about 10 minutes, mostly downloads. You see `ready. Next: ./setup-cluster.sh --shell`, and then the exam shell opens.
 
+If it stops with an error after the clone, do not paste the block again. Run this instead.
+
+**On your computer**
+
+```bash
+cd ~/ckad-mock-exam && ./setup-cluster.sh && ./setup-cluster.sh --shell
+```
+
 ![Terminal after setup-cluster.sh has created the practice cluster and printed ready](docs/images/setup.png)
 
 #### Option B: Setup with Claude Code
@@ -134,7 +142,7 @@ Run `claude` in your home folder (Claude Code must already be installed) and pas
 Clone https://github.com/kelvyn-thai/ckad-mock-exam, check and install missing prerequisites with my approval, set up the Kubernetes practice environment, verify everything works, and guide me to start my first mock exam.
 ```
 
-Claude Code asks before it installs anything; when it finishes, open the exam shell with `./setup-cluster.sh --shell` from the cloned folder.
+The prompt tells Claude Code to ask before it installs anything; when it finishes, open the exam shell with `./setup-cluster.sh --shell` from the cloned folder.
 
 ### 4. Enter the exam shell
 
@@ -159,7 +167,7 @@ cd ckad-final
 source ./context.sh task-01   # set NS and WORK
 ```
 
-Solve the task with `kubectl -n "$NS"`. Your files are in `$WORK`; on your computer this is `.state/home/ckad/ckad-final/task-01/` in the cloned folder.
+Solve the task with `kubectl -n "$NS"`. Your files are in `$WORK`; on your computer this is `.state/home/ckad/ckad-final/task-01/` in the cloned folder. You can edit them with `vim` in the exam shell, or with your own editor on your computer.
 
 ![Six tasks set up in the exam shell, then the text of task 1](docs/images/start-exam.png)
 
@@ -199,7 +207,7 @@ A reset task fails its checks again. This screenshot shows task 5.
 
 ![Task 5 reset to its starting state, so its checks fail again](docs/images/reset.png)
 
-To remove the whole practice environment, leave the exam shell first. Copy `.state/home` somewhere else if you want to keep your answers. A new cluster plus `setup.sh` deletes the old answer folders.
+To remove the whole practice environment, leave the exam shell first (`exit`). Copy `.state/home` somewhere else if you want to keep your answers. A new cluster plus `setup.sh` deletes the old answer folders. Then run the block below from the cloned folder.
 
 **On your computer**
 
@@ -213,7 +221,7 @@ Images that the cluster and task 4 pulled into Docker may remain. Remove them wi
 
 ## IV. AI-Powered Exercise Generation
 
-The exam shell mounts only the `exams` folder (read-only) and `.state`. Put every new drill in a new folder under `exams/`, for example `exams/my-drill/`, so that you can run it there. Do not commit that folder: `tests/check-repo.sh` treats every folder under `exams/` as an exam.
+From this repository, the exam shell sees only the `exams` folder (read-only) and `.state`. Put every new drill in a new folder under `exams/`, for example `exams/my-drill/`, so that you can run it there. Do not commit that folder: `tests/check-repo.sh` treats every folder under `exams/` as an exam. Move the folder away before you run that check.
 
 ### With skills
 
@@ -261,7 +269,8 @@ Rules:
 - Write these files:
   task.md      the request as I would see it in an exam, with no hints or commands
   setup.sh     creates the starting state; refuses to run if the namespace already exists
-  verify.sh    read-only; prints PASS or FAIL per check and a score; exits 1 on failure
+  verify.sh    read-only; waits up to 90 seconds for Pods that are being deleted to be gone,
+               then checks; prints PASS or FAIL per check and a score; exits 1 on failure
   solution.sh  a reference solution
   reset.sh     deletes only what setup.sh created, then runs setup.sh again
   cleanup.sh   deletes only what setup.sh created
@@ -355,19 +364,13 @@ More detail about the exam is in [exams/ckad-final/README.md](exams/ckad-final/R
 
 **Docker is not reachable.** Start Docker (Colima: `colima start`). Do the same after a restart of your computer. On Linux, check that you logged out and in after you joined the `docker` group.
 
-**`git clone` says that the folder already exists.** You cloned it before. Start from the existing folder:
-
-**On your computer**
-
-```bash
-cd ~/ckad-mock-exam && ./setup-cluster.sh && ./setup-cluster.sh --shell
-```
+**`git clone` says that the folder already exists.** You cloned it before. Start from the existing folder, as shown in [Option A](#option-a-manual-setup).
 
 **Files are missing in the exam shell (Colima).** The repository is outside your home folder. Move it inside.
 
 **Not enough memory or disk.** Give Docker Desktop or Colima more resources. For Colima, stop it first, then start it with higher values.
 
-**Image pulls are slow or time out.** Wait, then run the same command again. Docker Hub may limit anonymous pulls. You can raise the wait for task setup:
+**Image pulls are slow or time out.** Wait, then try again. For setup, use the command under [Option A](#option-a-manual-setup), not the whole block. Docker Hub may limit anonymous pulls. You can raise the wait for task setup:
 
 **In the exam shell**
 
