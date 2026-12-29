@@ -1,0 +1,4 @@
+interface:
+  display_name: "CKAD Nightmare Troubleshooting"
+  short_description: "Simulated, script-free CKAD troubleshooting exams"
+  default_prompt: "Use $ckad-nightmare-troubleshooting to run a level 3 troubleshooting scenario."

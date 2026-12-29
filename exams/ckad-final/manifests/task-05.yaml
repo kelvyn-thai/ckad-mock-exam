@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tariff-signoff
+data:
+  approved-table: "2026-summer"
+  signed-by: "finance"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tariff-api
+  labels:
+    app: tariff-api
+spec:
+  replicas: 5
+  progressDeadlineSeconds: 900
+  selector:
+    matchLabels:
+      app: tariff-api
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: tariff-api
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: api
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /srv && printf '%s' "$TARIFF_TABLE" > /srv/index.html && exec httpd -f -p 8080 -h /srv
+          env:
+            - name: TARIFF_TABLE
+              value: "2026-spring"
+            - name: ROUNDING
+              value: "up"
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tariff-api
+spec:
+  selector:
+    app: tariff-api
+  ports:
+    - port: 80
+      targetPort: http

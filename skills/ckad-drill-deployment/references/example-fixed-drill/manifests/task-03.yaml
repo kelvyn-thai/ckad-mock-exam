@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: image-processor-config
+data:
+  MODE: batch
+  QUALITY: "85"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-processor
+  labels:
+    app: image-processor
+  annotations:
+    kubernetes.io/change-cause: initial release
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: image-processor
+  template:
+    metadata:
+      labels:
+        app: image-processor
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do sleep 30; done"]
+          envFrom:
+            - configMapRef:
+                name: image-processor-config
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: image-processor-legacy
+  labels:
+    app: image-processor-legacy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: image-processor-legacy
+  template:
+    metadata:
+      labels:
+        app: image-processor-legacy
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do sleep 30; done"]

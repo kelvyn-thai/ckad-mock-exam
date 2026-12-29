@@ -1,0 +1,22 @@
+# CKAD Final — Nightmare. 20 tasks, 120 minutes, 100 points (5 per task).
+# id namespace difficulty minutes needs wait
+task-01 onyx Nightmare 5 sidecar created
+task-02 mica Nightmare 6 - created
+task-03 jasper Nightmare 5 - created
+task-04 peridot Nightmare 6 docker created
+task-05 citrine Nightmare 6 - created
+task-06 jade Nightmare 5 - available
+task-07 beryl Nightmare 6 helm available
+task-08 agate Nightmare 6 - available
+task-09 zircon Nightmare 6 - created
+task-10 galena Nightmare 7 - created
+task-11 amber Nightmare 6 metrics available
+task-12 ivory Nightmare 5 - created
+task-13 slate Nightmare 7 - created
+task-14 flint Nightmare 6 - created
+task-15 marble Nightmare 6 - created
+task-16 pearl Nightmare 5 - created
+task-17 ruby Nightmare 6 - created
+task-18 spinel Nightmare 6 ingressclass available
+task-19 basalt Nightmare 7 - available
+task-20 obsidian Nightmare 5 - created

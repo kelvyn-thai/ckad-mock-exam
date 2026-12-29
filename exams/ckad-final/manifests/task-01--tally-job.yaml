@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: milk-tally
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 3
+      volumes:
+        - name: desk
+          emptyDir: {}
+        - name: round
+          configMap:
+            name: milk-round
+      containers:
+        - name: load-round
+          image: busybox:1.36
+          command: ["sh", "-c", "sleep 3; cp /round/deliveries.csv /desk/deliveries.csv"]
+          volumeMounts:
+            - name: round
+              mountPath: /round
+            - name: desk
+              mountPath: /desk
+        - name: rate-clerk
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              trap 'exit 0' TERM
+              sleep 6
+              touch /desk/clerk.ready
+              while true; do
+                if [ -f /desk/ask ] && [ ! -f /desk/answer ]; then
+                  awk -F, '{ l += $2 } END { printf "TALLY litres=%d cents=%d\n", l, l * 47 }' /desk/deliveries.csv >/desk/answer.tmp
+                  mv /desk/answer.tmp /desk/answer
+                fi
+                sleep 1
+              done
+          volumeMounts:
+            - name: desk
+              mountPath: /desk
+        - name: tally
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              [ -s /desk/deliveries.csv ] || { echo "no deliveries loaded"; exit 1; }
+              [ -f /desk/clerk.ready ] || { echo "rate clerk is not ready"; exit 1; }
+              touch /desk/ask
+              n=0
+              until [ -f /desk/answer ]; do n=$((n+1)); [ "$n" -lt 30 ] || exit 1; sleep 1; done
+              cat /desk/answer
+          volumeMounts:
+            - name: desk
+              mountPath: /desk

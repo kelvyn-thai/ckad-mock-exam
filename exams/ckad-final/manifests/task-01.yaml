@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: milk-round
+data:
+  deliveries.csv: |
+    hollowfield,412
+    brackenridge,268
+    saltmarsh-end,355

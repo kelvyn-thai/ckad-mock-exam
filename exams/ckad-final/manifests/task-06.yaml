@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kiosk-blue
+  labels:
+    app: kiosk
+    track: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: kiosk
+      track: blue
+  template:
+    metadata:
+      labels:
+        app: kiosk
+        track: blue
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: kiosk
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /srv && printf 'kiosk %s' "$KIOSK_VERSION" > /srv/index.html && exec httpd -f -p 8080 -h /srv
+          env:
+            - name: KIOSK_VERSION
+              value: "3.7"
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kiosk
+spec:
+  selector:
+    app: kiosk
+    track: blue
+  ports:
+    - port: 80
+      targetPort: http

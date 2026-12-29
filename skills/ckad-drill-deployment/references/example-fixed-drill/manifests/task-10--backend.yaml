@@ -1,0 +1,29 @@
+apiVersion: apps/v1beta2
+kind: Deployment
+metadata:
+  name: backend
+  namespace: earht
+  labels:
+    app: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+      tier: api
+  template:
+    metadata:
+      labels:
+        app: backend
+        tier: web
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: api
+          image: httpd:2.4-alpine
+          ports:
+            - containerPort: "80"
+          resources:
+            limits:
+              memory: 64Mi

@@ -1,0 +1,3 @@
+interface:
+  display_name: "CKAD Nightmare Drills"
+  short_description: "Generate senior-level CKAD incident drills"

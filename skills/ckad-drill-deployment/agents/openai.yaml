@@ -1,0 +1,4 @@
+interface:
+  display_name: "CKAD Deployment Drill"
+  short_description: "Hard-to-nightmare Deployment drills graded by cluster state"
+  default_prompt: "Use $ckad-drill-deployment to run a Part A muscle round and Deployment exam tasks on a seeded cluster, grade by cluster state."

@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0 (2026-12-29)
+
+First release.
+
+- One 20-task, 120-minute mock exam in `exams/ckad-final`, with automatic scoring and reset per task.
+- `setup-cluster.sh` creates a kind cluster and an exam shell.
+- Four AI skills in `skills/` for CKAD practice.
+
+Known limitations:
+
+- Task 19 does not accept one peer that selects both namespaces with a single `In` expression.
+- Tested on macOS (Apple silicon) with Colima only.

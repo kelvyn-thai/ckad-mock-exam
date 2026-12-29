@@ -1,0 +1,3 @@
+interface:
+  display_name: "CKAD Difficulty Calibration"
+  short_description: "Calibrate CKAD Nightmare-tier difficulty against easy public mocks"

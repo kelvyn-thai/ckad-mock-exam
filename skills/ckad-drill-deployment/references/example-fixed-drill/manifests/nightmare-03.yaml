@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      terminationGracePeriodSeconds: 5
+      nodeSelector:
+        disktype: ssd
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: batch
+          effect: NoSchedule
+      containers:
+        - name: api
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "64"
+              memory: 64Mi
+        - name: metrics
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              if [ -z "$METRICS_TARGET" ]; then echo 'fatal: METRICS_TARGET is not set' >&2; exit 1; fi
+              while true; do echo "push $METRICS_TARGET"; sleep 30; done
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-cache
+  labels:
+    app: backend-cache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend-cache
+  template:
+    metadata:
+      labels:
+        app: backend-cache
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: cache
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do sleep 30; done"]

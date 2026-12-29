@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ivory-text
+immutable: true
+data:
+  greeting: "hello ivory"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ivory-secret
+type: Opaque
+stringData:
+  token: "ivory-token-9"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ivory-web
+  labels:
+    app: ivory-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ivory-web
+  template:
+    metadata:
+      labels:
+        app: ivory-web
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /srv && printf '%s %s' "$(cat /etc/ivory/greeting.txt)" "$API_TOKEN" > /srv/index.html
+              httpd -f -p 80 -h /srv
+          env:
+            - name: GREETING
+              valueFrom:
+                configMapKeyRef:
+                  name: ivory-text
+                  key: greet
+            - name: API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ivory-secret
+                  key: api_token
+          ports:
+            - containerPort: 80
+              name: http
+          volumeMounts:
+            - name: text
+              mountPath: /etc/ivory
+              readOnly: true
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+      volumes:
+        - name: text
+          configMap:
+            name: ivory-text
+            items:
+              - key: greeting
+                path: greeting.txt
+            defaultMode: 0444
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ivory-web
+spec:
+  selector:
+    app: ivory-web
+  ports:
+    - port: 80
+      targetPort: http

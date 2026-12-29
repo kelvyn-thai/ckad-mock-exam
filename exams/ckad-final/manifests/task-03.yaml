@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: race-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: race-desk
+  labels:
+    app: race-desk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: race-desk
+  template:
+    metadata:
+      labels:
+        app: race-desk
+    spec:
+      terminationGracePeriodSeconds: 2
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: race-data
+      containers:
+        - name: timing
+          image: busybox:1.36
+          command: ["sh", "-c", "trap 'exit 0' TERM; while true; do echo \"timing $(date +%T)\" >/data/.timing.tmp && mv /data/.timing.tmp /data/latest.txt; sleep 2; done"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+        - name: marshal
+          image: busybox:1.36
+          command: ["sh", "-c", "trap 'exit 0' TERM; while true; do echo \"marshal $(date +%T)\" >/data/.marshal.tmp && mv /data/.marshal.tmp /data/latest.txt; sleep 2; done"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+        - name: noticeboard
+          image: busybox:1.36
+          command: ["sh", "-c", "trap 'exit 0' TERM; while true; do cat /feeds/timing/latest.txt /feeds/marshal/latest.txt >/scratch/board.tmp 2>/dev/null && mv /scratch/board.tmp /scratch/board.txt; sleep 2; done"]
+          volumeMounts:
+            - name: data
+              mountPath: /feeds
+            - name: data
+              mountPath: /scratch
+              subPath: scratch
+          readinessProbe:
+            exec:
+              command: ["test", "-s", "/scratch/board.txt"]
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+        - name: archivist
+          image: busybox:1.36
+          command: ["sh", "-c", "trap 'exit 0' TERM; while true; do sleep 2; done"]
+          volumeMounts:
+            - name: data
+              mountPath: /claim
+              readOnly: true
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}

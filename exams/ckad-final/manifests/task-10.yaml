@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frost-relay
+  labels:
+    app: frost-relay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frost-relay
+  template:
+    metadata:
+      labels:
+        app: frost-relay
+    spec:
+      terminationGracePeriodSeconds: 2
+      volumes:
+        - name: readings
+          emptyDir: {}
+      containers:
+        - name: reader
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              echo "loading calibration table (${CALIBRATION_MB}MB)"
+              dd if=/dev/zero of=/dev/null bs="${CALIBRATION_MB}M" count=1 2>/dev/null
+              while true; do echo "frost-risk low $(date +%H:%M:%S)" >/data/index.html; sleep 5; done
+          env:
+            - name: CALIBRATION_MB
+              value: "40"
+          volumeMounts:
+            - name: readings
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 24Mi
+        - name: gateway
+          image: busybox:1.36
+          command: ["sh", "-c", "exec httpd -f -p 8080 -h /data"]
+          ports:
+            - containerPort: 8080
+              name: web
+          volumeMounts:
+            - name: readings
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+        - name: shipper
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /tmp/status && echo "shipper ok" >/tmp/status/index.html
+              sleep 5
+              echo "status listener starting on port ${STATUS_PORT}"
+              exec httpd -f -p "$STATUS_PORT" -h /tmp/status
+          env:
+            - name: STATUS_PORT
+              value: "8080"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frost-relay
+spec:
+  selector:
+    app: frost-relay
+  ports:
+    - name: web
+      port: 80
+      targetPort: 8080
+    - name: status
+      port: 9090
+      targetPort: 9090

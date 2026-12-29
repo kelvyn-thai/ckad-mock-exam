@@ -1,0 +1,18 @@
+# id namespace difficulty minutes needs wait
+task-01 maple Hard 7 - created
+task-02 cedar Hard 6 - available
+task-03 birch Hard 8 - available
+task-04 backend Hard 8 - available
+task-05 staging Hard 8 - available
+task-06 willow Hard 8 - available
+task-07 aspen Hard 8 - available
+task-08 hazel Hard 8 - available
+task-09 rowan Hard 10 - created
+task-10 alder Hard 8 - created
+task-11 poplar Nightmare 12 - created
+task-12 linden Nightmare 12 - created
+task-13 spruce Nightmare 12 storageclass available
+task-14 juniper Nightmare 12 - available
+nightmare-01 laurel Nightmare 16 - available
+nightmare-03 walnut Nightmare 15 - created
+nightmare-04 chestnut Nightmare 14 - created

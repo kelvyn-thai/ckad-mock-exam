@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: basalt-web
+  labels:
+    app: basalt-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: basalt-web
+  template:
+    metadata:
+      labels:
+        app: basalt-web
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /srv && printf 'basalt-1' > /srv/index.html && httpd -f -p 80 -h /srv
+          ports:
+            - containerPort: 80
+              name: http
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: basalt-web
+spec:
+  selector:
+    app: basalt-web
+  ports:
+    - port: 80
+      targetPort: http

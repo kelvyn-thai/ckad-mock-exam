@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: core-api-settings
+data:
+  CACHE_TTL: "300"
+  REGION: region-b
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: core-api-limits
+data:
+  timeout-seconds: "30"
+  max-body: 1m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: core-api
+  labels:
+    app: core-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: core-api
+  template:
+    metadata:
+      labels:
+        app: core-api
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: api
+          image: nginx:1.25-alpine
+          ports:
+            - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: core-api-docs
+  labels:
+    app: core-api-docs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: core-api-docs
+  template:
+    metadata:
+      labels:
+        app: core-api-docs
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: docs
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80

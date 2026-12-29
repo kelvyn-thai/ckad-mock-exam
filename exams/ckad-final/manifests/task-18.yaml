@@ -1,0 +1,203 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogue
+  labels:
+    app: catalogue
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalogue
+  template:
+    metadata:
+      labels:
+        app: catalogue
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          command:
+            - sh
+            - -c
+            - |
+              printf 'server { listen 8080; location / { default_type text/plain; return 200 "%s $uri\\n"; } }\n' catalogue >/etc/nginx/conf.d/default.conf
+              exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogue
+spec:
+  selector:
+    app: catalogue
+  ports:
+    - name: web
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loans
+  labels:
+    app: loans
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loans
+  template:
+    metadata:
+      labels:
+        app: loans
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          command:
+            - sh
+            - -c
+            - |
+              printf 'server { listen 8080; location / { default_type text/plain; return 200 "%s $uri\\n"; } }\n' loans >/etc/nginx/conf.d/default.conf
+              exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loans
+spec:
+  selector:
+    app: loans
+  ports:
+    - name: api
+      port: 9000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: status
+  labels:
+    app: status
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: status
+  template:
+    metadata:
+      labels:
+        app: status
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          command:
+            - sh
+            - -c
+            - |
+              printf 'server { listen 8080; location / { default_type text/plain; return 200 "%s $uri\\n"; } }\n' status >/etc/nginx/conf.d/default.conf
+              exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: status
+spec:
+  selector:
+    app: status
+  ports:
+    - name: probe
+      port: 8081
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: desk
+  labels:
+    app: desk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: desk
+  template:
+    metadata:
+      labels:
+        app: desk
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          command:
+            - sh
+            - -c
+            - |
+              printf 'server { listen 8080; location / { default_type text/plain; return 200 "%s $uri\\n"; } }\n' desk >/etc/nginx/conf.d/default.conf
+              exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: desk
+spec:
+  selector:
+    app: desk
+  ports:
+    - name: web
+      port: 80
+      targetPort: http

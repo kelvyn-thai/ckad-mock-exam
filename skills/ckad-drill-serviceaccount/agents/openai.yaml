@@ -1,0 +1,4 @@
+interface:
+  display_name: "CKAD ServiceAccount Nightmare"
+  short_description: "Seeded ServiceAccount/RBAC nightmare labs graded by cluster state"
+  default_prompt: "Use $ckad-drill-serviceaccount to seed a broken ServiceAccount identity chain on the cluster, show only the exam request, grade by verifier output."

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: slate-reader
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: slate-config
+data:
+  mode: "live"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: slate-other
+data:
+  mode: "decoy"

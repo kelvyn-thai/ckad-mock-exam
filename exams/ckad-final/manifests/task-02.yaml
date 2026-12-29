@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tide-stations
+data:
+  stations: |
+    kelp-point
+    gannet-rock
+    mussel-bank
+    heron-slip
+    pilot-steps
+    lantern-quay

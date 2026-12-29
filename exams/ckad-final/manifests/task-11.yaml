@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amber-web
+  labels:
+    app: amber-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: amber-web
+  template:
+    metadata:
+      labels:
+        app: amber-web
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /srv && printf '%s' "$RELEASE" > /srv/index.html && httpd -f -p 80 -h /srv
+          env:
+            - name: RELEASE
+              value: "amber-1"
+          ports:
+            - containerPort: 80
+              name: http
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: amber-web
+spec:
+  selector:
+    app: amber-web
+  ports:
+    - port: 80
+      targetPort: http
