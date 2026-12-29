@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (2026-12-29)
+
+Documentation only. The exam and its scripts are the same as in 1.0.0.
 
 - `AGENTS.md` tells AI agents how to set up and check the project without revealing answers.
 - README reorganised into seven sections, with a Quick Start that puts the AI setup first and the manual setup second.
