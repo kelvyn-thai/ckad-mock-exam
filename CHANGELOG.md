@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `AGENTS.md` tells AI agents how to set up and check the project without revealing answers.
 - README reorganised into seven sections, with a Quick Start that puts the AI setup first and the manual setup second.
 
 ## 1.0.0 (2026-12-29)
