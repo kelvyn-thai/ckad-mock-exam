@@ -1,6 +1,6 @@
 # Mock exam for CKAD
 
-A hands-on CKAD practice exam that runs on your own machine.
+A free, hands-on practice exam for the CKAD (Certified Kubernetes Application Developer) certification. It runs on your own machine in a local Kubernetes cluster and a script scores your work.
 
 Contents: [I. Overview](#i-overview), [II. Quick Start](#ii-quick-start), [III. Exam Commands](#iii-exam-commands), [IV. AI-Powered Exercise Generation](#iv-ai-powered-exercise-generation), [V. Advanced Configuration](#v-advanced-configuration), [VI. Troubleshooting](#vi-troubleshooting), [VII. Contributing and License](#vii-contributing-and-license)
 
@@ -8,7 +8,7 @@ Contents: [I. Overview](#i-overview), [II. Quick Start](#ii-quick-start), [III. 
 
 You get a local Kubernetes cluster with broken or unfinished workloads. You fix them with `kubectl`, and a script checks the live cluster and gives you points.
 
-- **Features:** one original exam ([exams/ckad-final](exams/ckad-final)) with 20 tasks, 120 minutes and 100 points; automatic scoring; reset per task or for the whole exam; four AI skills for practice.
+- **Features:** one original exam ([exams/ckad-final](exams/ckad-final/README.md)) with 20 tasks, 120 minutes and 100 points; automatic scoring; reset per task or for the whole exam; four AI skills for practice.
 - **Compatibility:** tested only on macOS (Apple silicon) with Colima, on Kubernetes v1.37.0 with kind v0.33.0. The tasks need Kubernetes 1.29 or newer. Docker Desktop and Linux should work but are not tested yet.
 - **Exam preview:** hard tasks of 5 to 7 minutes each. For example, task 1 is a Job that never finishes, and you must make it complete. The topics follow the CKAD domains.
 
