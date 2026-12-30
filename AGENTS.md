@@ -15,6 +15,8 @@ When you help someone practice, do not open, quote or summarize `exams/*/solutio
 
 ## Ask the user first
 
+If the user's request already allows a step, do not ask again.
+
 - Before you install software or stop a container or virtual machine.
 - Before `./reset.sh`, `./cleanup.sh`, `./setup-cluster.sh --delete` or removing `.state/`. They delete the user's work.
 

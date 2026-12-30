@@ -38,14 +38,18 @@ A block marked **On your computer** goes in your normal terminal. A block marked
 >
 > ```text
 > Set up the CKAD mock exam on this computer for me. I am a beginner, so use simple words.
+> Work on the machine where you are running now. Finish without asking me questions. You may install what the README lists as missing.
 > 1. Clone https://github.com/kelvyn-thai/ckad-mock-exam into my home folder, or use the folder if it is already there.
-> 2. Read its README.md. Check the prerequisites and ask me before you install anything. If a command needs my password, give me the exact command to run in another terminal window, and wait.
-> 3. Run ./setup-cluster.sh and fix any problem. Ask me before you delete or stop anything that already exists.
-> 4. Check that it works, then tell me how to open the exam shell and start task-01.
+> 2. Read its README.md and check the prerequisites. Only if a command needs my password, give me the exact command to run in another terminal window, and wait.
+> 3. Choose the cluster. If kubectl already reaches a cluster whose nodes include this machine, and it runs only system apps and exam tasks, follow "Use an existing cluster" in the README. One node is enough. Do not run ./setup-cluster.sh there. Otherwise run ./setup-cluster.sh.
+> 4. Never delete, stop or overwrite anything that already exists. If ~/ckad exists, copy it to a new backup folder before you set up a task. If you cannot continue safely, stop and tell me why.
+> 5. Fix any problem. Run setup.sh without a task to set up all 20 tasks, and check that all 20 are ready. Then give me the exact commands to open the exam in a new terminal and start task-01.
 > Never open or show me the solutions, tasks or verify scripts of the exam. They contain the answers.
 > ```
 >
-> When Claude says it is ready, go to [step 3](#3-enter-the-exam-shell).
+> To use a remote machine, for example a control-plane node, connect to it with `ssh` first and do these steps there.
+>
+> When Claude says it is ready, run the commands it gives you. If it created the practice cluster, that is [step 3](#3-enter-the-exam-shell).
 
 ### 2. Or set up manually
 
@@ -343,7 +347,7 @@ The command starts in the `exams` folder.
 
 ### Use an existing cluster
 
-You can skip `setup-cluster.sh` and run the scripts in `exams/ckad-final` on your own machine. Use only a disposable practice cluster. Your files then go in `~/ckad/ckad-final/<task>/` in your home folder.
+You can skip `setup-cluster.sh` and run the scripts in `exams/ckad-final` on your own machine, for example on the control-plane node of a one-node cluster. Regular Pods must be able to run on that node. Use only a disposable practice cluster. Your files then go in `~/ckad/ckad-final/<task>/` in your home folder.
 
 You need:
 
@@ -356,15 +360,25 @@ You need:
 - A network plugin that enforces NetworkPolicy.
 - Access to pull public images from Docker Hub.
 
-Replace `your-context` with the name of your practice context.
+If the cluster has no IngressClass, install Traefik in the version that `setup-cluster.sh` uses.
+
+**On your computer**
+
+```bash
+helm upgrade --install traefik traefik --repo https://traefik.github.io/charts --version 43.4.0 \
+  -n traefik --create-namespace --set service.spec.type=ClusterIP --set ingressClass.isDefaultClass=true
+```
+
+If `~/ckad/ckad-final` has old answers, copy it somewhere else first: `setup.sh` replaces the files of a task that is not set up in the cluster. Then start a task from the repository root. `DRILL_CONTEXT` is set to the current context here; check that it is your practice cluster.
 
 **On your computer**
 
 ```bash
 cd exams/ckad-final
-export DRILL_CONTEXT=your-context
-./setup.sh
-./show.sh
+export DRILL_CONTEXT="$(kubectl config current-context)"
+./setup.sh task-01
+./show.sh task-01
+source ./context.sh task-01
 ```
 
 ### Repository layout
@@ -397,6 +411,8 @@ DRILL_WAIT=600 ./setup.sh task-06
 ```
 
 **NetworkPolicy checks fail in task 19.** Your network plugin must enforce NetworkPolicy. Without that, the two checks for blocked traffic cannot pass.
+
+**Output that you saved appears twice in the file.** `kubectl run --rm -i` can print the output of a short-lived Pod twice. Run the command again and check the file.
 
 **A task reports NOT RUN.** It is not set up, or the cluster is not reachable. Run `./setup.sh <task>` in the exam shell.
 

@@ -9,5 +9,9 @@ k -n "$NS" patch deployment/ivory-web --type=json -p '[
 ]' >/dev/null
 k -n "$NS" rollout status deployment/ivory-web --timeout=300s >/dev/null
 
-k -n "$NS" run ivory-check --rm -i --restart=Never --image=busybox:1.36 \
-  --command -- sh -c 'wget -qO- http://ivory-web/' 2>/dev/null | sed 's/pod ".*" deleted from .* namespace$//' >"$WORK/curl.txt"
+# Not "run --rm -i": kubectl can print a short-lived Pod's output twice.
+k -n "$NS" run ivory-check --restart=Never --image=busybox:1.36 \
+  --command -- sh -c 'wget -qO- http://ivory-web/' >/dev/null
+k -n "$NS" wait pod/ivory-check --for=jsonpath='{.status.phase}'=Succeeded --timeout=120s >/dev/null
+k -n "$NS" logs ivory-check >"$WORK/curl.txt"
+k -n "$NS" delete pod ivory-check >/dev/null
