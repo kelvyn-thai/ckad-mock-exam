@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The AI setup prompt works without questions, and uses an existing one-node practice cluster when there is one.
+- The reference solution of task 12 no longer fails at random when `kubectl run --rm -i` prints its output twice.
+- README: how to add Traefik to an existing cluster, and a warning about old answer files.
+
 ## 1.0.1 (2026-12-29)
 
 Documentation only. The exam and its scripts are the same as in 1.0.0.
