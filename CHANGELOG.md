@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New guides: `docs/learning-roadmap.md` and `docs/exam-tips.md`, linked from the top of the README.
 - The AI setup prompt works without questions, and uses an existing one-node practice cluster when there is one.
 - The reference solution of task 12 no longer fails at random when `kubectl run --rm -i` prints its output twice.
 - README: how to add Traefik to an existing cluster, and a warning about old answer files.

@@ -2,6 +2,16 @@
 
 A free, hands-on practice exam for the CKAD (Certified Kubernetes Application Developer) certification. It runs on your own machine in a local Kubernetes cluster and a script scores your work.
 
+## Start here
+
+I passed CKAD with 96%. This repository shares how I learned, how I approached the exam, and the mock exam I built to practice.
+
+| | What you get |
+|---|---|
+| **[1. Learning Roadmap](docs/learning-roadmap.md)** | The courses I took, in order, and every CKAD topic with its documentation |
+| **[2. Exam Tips & Strategies](docs/exam-tips.md)** | Three terminals, useful aliases, and how to spend your 120 minutes |
+| **[3. Hands-on Mock Exam](#ii-quick-start)** | 20 tasks on your own cluster, with automatic scoring |
+
 Contents: [I. Overview](#i-overview), [II. Quick Start](#ii-quick-start), [III. Exam Commands](#iii-exam-commands), [IV. AI-Powered Exercise Generation](#iv-ai-powered-exercise-generation), [V. Advanced Configuration](#v-advanced-configuration), [VI. Troubleshooting](#vi-troubleshooting), [VII. Contributing and License](#vii-contributing-and-license)
 
 ## I. Overview
@@ -387,6 +397,7 @@ source ./context.sh task-01
 setup-cluster.sh    create, enter and delete the practice cluster
 exams/ckad-final/   the exam: questions, setup, verify, reset and solutions
 skills/             AI skills for CKAD practice
+docs/               learning roadmap, exam tips and images
 tests/              repository checks, no cluster needed
 ```
 
@@ -424,4 +435,4 @@ License: [MIT](LICENSE)
 
 ### Notice
 
-This is an independent project. It is not affiliated with or endorsed by the Linux Foundation, the Cloud Native Computing Foundation (CNCF) or any commercial exam simulator. CKAD and Certified Kubernetes Application Developer are marks of the Linux Foundation. This project contains no real exam questions.
+This is an independent project. It is not affiliated with or endorsed by the Linux Foundation, the Cloud Native Computing Foundation (CNCF) or any commercial exam simulator. CKAD and Certified Kubernetes Application Developer are marks of the Linux Foundation. Other names belong to their owners. This project contains no real exam questions.
